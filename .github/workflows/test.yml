@@ -1,0 +1,11 @@
+name: Offline report checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y r-base r-cran-jsonlite r-cran-httr
+      - run: Rscript tests/report.R

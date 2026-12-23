@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MotifScope | Sequence explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f6f1;color:#2c2036;font:16px/1.5 system-ui}
+main{margin:auto;width:min(94%,1020px);padding:36px 0}header{background:#302039;color:white;padding:32px;border-radius:20px}
+h1,h2{font:normal 46px Georgia;margin:0 0 10px}h2{font-size:27px}header span{color:#ffcfb4}
+section{background:white;border:1px solid #e2dcd6;padding:22px;margin:18px 0;border-radius:16px}
+button,select{border:1px solid #d7c9d6;font:inherit;border-radius:8px;padding:7px 12px;color:inherit;background:white;cursor:pointer}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#392044;color:white}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}#seq{font:16px/2.1 monospace;overflow-wrap:anywhere}
+#seq span{cursor:pointer;border-bottom:2px solid #43364c}#seq span:hover{outline:2px solid black}
+#info{padding:12px;background:#f6f0f4;border-radius:6px;margin:16px 0;min-height:48px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{text-align:left;padding:10px;border-bottom:1px solid #ede7e4}th{color:#774059}
+.scroll{overflow:auto}small{color:#66596a}label{display:block;margin:12px 0}a{color:#782750}
+</style></head><body><main>
+<header><h1>MotifScope</h1><span id="title"></span></header>
+<section><h2>Sequence explorer</h2><small>Choose a motif or select a highlighted base to inspect overlapping matches. Positions start at 1 on the displayed sequence.</small>
+<nav id="filters" aria-label="Filter motifs"></nav><label>Maximum q-value <select id="limit"><option value="1">All</option><option>0.20</option><option>0.05</option></select></label>
+<div id="seq"></div><div id="info" role="status"></div>
+<small>Striped bases share multiple matches. Solid, dashed and dotted underlines indicate the lowest q-value at each base (≤ 0.05, ≤ 0.20 or above 0.20).</small></section>
+<section><h2 id="count"></h2><div class="scroll"><table><thead><tr><th>Motif</th><th>Position</th><th>Strand</th><th>Oriented match</th><th>Score</th><th>p-value</th><th>q-value</th></tr></thead><tbody></tbody></table></div>
+<p><button id="download">Download filtered TSV</button></p><small>Each scan estimates q-values separately. Sequence matches alone cannot confirm binding or regulation.</small></section>
+<small>Amrutha Varshini Alur · <a href="https://github.com/amrutha-varshini-alur/MotifScope">View source</a></small>
+<script type="application/json" id="data">
+DATA_SLOT
+</script><script>
+const $=id=>document.getElementById(id);
+const {title,sequence,hits}=JSON.parse($('data').textContent);
+const labels=[...new Set(hits.map(h=>h.label))];
+const color=l=>'hsl('+((labels.indexOf(l)*137+332)%360)+' 72% 85%)';
+$('title').textContent=title+' · '+sequence.length+' bp';
+let selected=null,rows=[];
+for(const label of [null,...labels]){
+ const btn=document.createElement('button');
+ btn.textContent=label||'All motifs';
+ if(label)btn.style.borderBottom='5px solid '+color(label);
+ btn.onclick=()=>{selected=label;draw()};
+ $('filters').append(btn)
+}
+function match(h){
+ const s=sequence.slice(h.start-1,h.end);
+ return h.strand==='+'?s:[...s].reverse().map(x=>({A:'T',T:'A',C:'G',G:'C',N:'N'})[x]).join('')
+}
+function inspect(items){
+ $('info').textContent=items.map(h=>h.label+' · '+h.start+'–'+h.end+' ('+h.strand+') · q = '+h.q).join('   /   ')
+}
+function draw(){
+ [...$('filters').children].forEach((b,i)=>b.setAttribute('aria-pressed',selected===([null,...labels][i])));
+ const active=hits.filter(h=>(!selected||h.label===selected)&&h.q<=Number($('limit').value)).sort((a,b)=>a.start-b.start);
+ $('count').textContent=active.length+' of '+hits.length+' matches';
+ $('info').textContent=active.length?'Select a match to see its range and q-value.':'No matches pass this filter.';
+ const map=Array.from(sequence,()=>[]);
+ const body=document.querySelector('tbody');body.replaceChildren();
+ rows=[['Motif','Start','End','Strand','Oriented match','Score','p-value','q-value']];
+ for(const h of active){
+  for(let j=h.start-1;j<h.end;j++)map[j].push(h);
+  const tr=body.insertRow(),btn=document.createElement('button');
+  btn.textContent=h.label;btn.style.borderLeft='6px solid '+color(h.label);
+  btn.onclick=()=>inspect([h]);tr.insertCell().append(btn);
+  for(const v of [h.start+'–'+h.end,h.strand,match(h),h.score,h.p,h.q])tr.insertCell().textContent=v;
+  rows.push([h.label,h.start,h.end,h.strand,match(h),h.score,h.p,h.q])
+ }
+ $('seq').replaceChildren();
+ map.forEach((items,i)=>{
+  if(!items.length){$('seq').append(sequence[i]);return}
+  const span=document.createElement('span');span.textContent=sequence[i];
+  const colors=items.map(h=>color(h.label)),q=Math.min(...items.map(h=>h.q));
+  span.style.background=colors.length===1?colors[0]:'linear-gradient(135deg,'+colors.flatMap((c,j)=>[c+' '+100*j/colors.length+'%',c+' '+100*(j+1)/colors.length+'%']).join(',')+')';
+  span.style.borderBottomStyle=q<=.05?'solid':q<=.2?'dashed':'dotted';
+  span.onclick=span.onmouseenter=()=>inspect(items);$('seq').append(span)
+ })
+}
+$('limit').onchange=draw;
+$('download').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join('\t')).join('\n')],{type:'text/tab-separated-values'}));
+ a.download='motifscope.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+draw();
+</script></main></body></html>

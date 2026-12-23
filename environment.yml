@@ -1,0 +1,7 @@
+name: motifscope
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base>=4.3
+  - r-httr
+  - r-jsonlite
+  - meme=5.5.*

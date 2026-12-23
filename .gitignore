@@ -1,0 +1,9 @@
+results*/
+.Rhistory
+.RData
+*.fa
+*.fasta
+*.meme
+*.tsv
+*report.html
+!R/report.html

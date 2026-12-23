@@ -1,0 +1,69 @@
+{
+  "title": "Synthetic demo - illustrative scores and statistics",
+  "sequence": "GTATAGATAGGTCTTAGTGCCTATTACCGCTTCTAAGTTTTCGTACAACGTAGTTGAGCGGCTCCTCAGCTACACCCTATGTGGCCACCCTTGACGGCGTCCTCGCACATTGTACAATATGGATTAAAGATCGCGCGCTTTCAAATCTAGACGGTACAATGCCTGAAATGAACGGACATG",
+  "hits": [
+    {
+      "label": "Motif-A",
+      "start": 11,
+      "end": 19,
+      "strand": "+",
+      "score": 14,
+      "p": 1e-05,
+      "q": 0.03
+    },
+    {
+      "label": "Motif-B",
+      "start": 16,
+      "end": 24,
+      "strand": "-",
+      "score": 10,
+      "p": 8e-05,
+      "q": 0.15
+    },
+    {
+      "label": "Motif-C",
+      "start": 45,
+      "end": 53,
+      "strand": "+",
+      "score": 9,
+      "p": 9e-05,
+      "q": 0.25
+    },
+    {
+      "label": "Motif-B",
+      "start": 80,
+      "end": 88,
+      "strand": "+",
+      "score": 15,
+      "p": 5e-06,
+      "q": 0.01
+    },
+    {
+      "label": "Motif-A",
+      "start": 104,
+      "end": 112,
+      "strand": "-",
+      "score": 11,
+      "p": 5e-05,
+      "q": 0.08
+    },
+    {
+      "label": "Motif-C",
+      "start": 110,
+      "end": 118,
+      "strand": "-",
+      "score": 12,
+      "p": 4e-05,
+      "q": 0.04
+    },
+    {
+      "label": "Motif-B",
+      "start": 159,
+      "end": 167,
+      "strand": "-",
+      "score": 9,
+      "p": 9e-05,
+      "q": 0.22
+    }
+  ]
+}
